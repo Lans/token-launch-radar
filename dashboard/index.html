@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Launch Radar</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <div class="app-header">
+        <div class="logo-title">
+            <h1>TOKEN LAUNCH RADAR</h1>
+            <span class="subtitle">Pre-Token DeFi Protocol Valuations & Airdrop Intelligence</span>
+        </div>
+        <div class="as-of-badge" id="as-of-date">As of: Loading...</div>
+    </div>
+
+    <div class="main-container">
+        <div class="nav-bar">
+            <div class="tabs">
+                <button id="tab-pretoken" class="tab-btn active" onclick="switchTab('pretoken')">Pre-Token Leaderboard (<span id="count-pretoken">0</span>)</button>
+                <button id="tab-live" class="tab-btn" onclick="switchTab('live')">Live Protocols (<span id="count-live">0</span>)</button>
+            </div>
+            <div class="search-filters">
+                <input type="text" id="search-input" placeholder="Search protocol or category..." oninput="applyFilters()">
+                <select id="filter-category" onchange="applyFilters()">
+                    <option value="">All Categories</option>
+                </select>
+                <select id="filter-tier" onchange="applyFilters()">
+                    <option value="">All Tiers</option>
+                    <option value="FARM">FARM (≥ $50M)</option>
+                    <option value="MARGINAL">MARGINAL ($10M - $50M)</option>
+                    <option value="WATCH">WATCH (< $10M)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Pre-Token View -->
+        <div id="view-pretoken" class="view-panel">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="handleSort('rank')">Rank <span id="sort-rank">▲</span></th>
+                            <th onclick="handleSort('name')">Protocol <span id="sort-name"></span></th>
+                            <th onclick="handleSort('valuation')">Implied Valuation <span id="sort-valuation"></span></th>
+                            <th onclick="handleSort('tvl_usd')">TVL <span id="sort-tvl_usd"></span></th>
+                            <th onclick="handleSort('change_7d')">7d Change <span id="sort-change_7d"></span></th>
+                            <th onclick="handleSort('age')">Age (Days) <span id="sort-age"></span></th>
+                            <th>Tier</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pretoken-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Live View -->
+        <div id="view-live" class="view-panel hidden">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="handleSortLive('mcap_usd')">Market Cap <span id="sort-live-mcap_usd">▼</span></th>
+                            <th onclick="handleSortLive('name')">Protocol <span id="sort-live-name"></span></th>
+                            <th onclick="handleSortLive('tvl_usd')">TVL <span id="sort-live-tvl_usd"></span></th>
+                            <th onclick="handleSortLive('category')">Category <span id="sort-live-category"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="live-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Detail Modal / View -->
+        <div id="detail-modal" class="modal hidden">
+            <div class="modal-content">
+                <button class="close-btn" onclick="closeDetail()">&times;</button>
+                <div id="detail-body"></div>
+            </div>
+        </div>
+
+        <!-- Methodology Panel -->
+        <div class="methodology-panel">
+            <h2>Valuation Methodology & Framework</h2>
+            <div class="methodology-grid">
+                <div class="method-card">
+                    <h3>Regression Model</h3>
+                    <p>Log-log ordinary least squares regression fitted on live protocols with 0.005 ≤ Mcap/TVL ≤ 20:</p>
+                    <code id="method-formula">ln(mcap) = 4.4193 + 0.6684 × ln(tvl)</code>
+                    <div class="stats-row">
+                        <span>R²: <strong id="method-r2">0.351</strong></span>
+                        <span>LOO R²: <strong id="method-loo">0.333</strong></span>
+                        <span>Residual SD: <strong id="method-sd">1.742</strong></span>
+                    </div>
+                </div>
+                <div class="method-card">
+                    <h3>Adjustment Multipliers</h3>
+                    <ul>
+                        <li><strong>Growth Factor:</strong> <code>1 + 0.5 × change_7d</code> (clamped [-60%, +120%])</li>
+                        <li><strong>Maturity Factor:</strong> <code>0.6 + 0.4 × age_days / 1095</code> (max 1.0)</li>
+                        <li><strong>Prediction Interval:</strong> 50% interval is approx Estimate × 0.31 to 3.24</li>
+                    </ul>
+                </div>
+                <div class="method-card">
+                    <h3>Exclusion Rules</h3>
+                    <p>Excluded from main ranking: Bridges, Liquid Staking & Restaking, Centralized Exchanges (CEX), Versioned Pools (e.g. V1/V2/V3), Wrapped or Staked asset names, and Exchange prefixes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
